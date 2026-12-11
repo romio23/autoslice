@@ -60,6 +60,9 @@ CONF
   )
 fi
 
+# Updating an older install: keep uploads for 7 days instead of the 24 hour default
+grep -q '^JOB_RETENTION_HOURS=' "$ENVFILE" || echo 'JOB_RETENTION_HOURS=168' >> "$ENVFILE"
+
 chown -R autoslice:autoslice "$DATA"
 chmod 750 "$DATA"
 
