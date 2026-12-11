@@ -187,7 +187,6 @@ def seed_admin_users() -> None:
 DEFAULT_SITE_CONFIG: dict = {
     "landing_features":   True,
     "landing_how":        True,
-    "landing_pricing":    True,
     "landing_apppreview": True,
     "landing_multicolor": True,
     "landing_trustbar":   True,
@@ -196,7 +195,6 @@ DEFAULT_SITE_CONFIG: dict = {
     "nav_history":        True,
     "nav_community":      True,
     "nav_settings":       True,
-    "registration_open":  False,
     "maintenance_mode":   False,
 }
 

@@ -1,5 +1,5 @@
 """
-AutoSlice — Auth routes: /register, /login, /verify, /settings.
+AutoSlice — Auth routes: /login, /verify, /settings.
 """
 
 import hashlib
@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr
 
 from app.auth.rate_limit import register_attempt, clear_attempts
-from app.auth.service import register_user, login_user, create_access_token, create_reset_token, reset_password
+from app.auth.service import login_user, create_access_token, create_reset_token, reset_password
 from app.auth.dependencies import get_current_user
 from app.database import get_connection, get_site_config
 from app.config import settings
@@ -54,12 +54,6 @@ def _generate_verification_code(user_id: int) -> str:
     return code
 
 
-class RegisterRequest(BaseModel):
-    username: str
-    email: EmailStr
-    password: str
-
-
 class LoginRequest(BaseModel):
     email: str   # accepts email address or username
     password: str
@@ -72,36 +66,6 @@ class AuthResponse(BaseModel):
     username: str
     email: str
     is_admin: bool = False
-
-
-class RegisterResponse(BaseModel):
-    needs_verification: bool = True
-    email: str
-    username: str
-
-
-@router.post("/auth/register", response_model=RegisterResponse)
-def register(req: RegisterRequest) -> RegisterResponse:
-    if not get_site_config()["registration_open"]:
-        raise HTTPException(status_code=403, detail="Registration is closed.")
-    username = req.username.strip()
-    email = str(req.email).strip().lower()
-    if len(req.password) < 8:
-        raise HTTPException(status_code=400, detail="Password must be at least 8 characters.")
-    try:
-        user = register_user(username, email, req.password)
-    except ValueError as exc:
-        raise HTTPException(status_code=409, detail=str(exc))
-    # Send verification code (without SMTP it is written to the service log)
-    code = _generate_verification_code(user["id"])
-    # Send email in background thread so slow SMTP never blocks the HTTP response
-    import threading
-    threading.Thread(
-        target=send_verification_email,
-        args=(email, code, username),
-        daemon=True,
-    ).start()
-    return RegisterResponse(needs_verification=True, email=email, username=username)
 
 
 @router.post("/auth/login", response_model=AuthResponse)

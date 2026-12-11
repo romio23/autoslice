@@ -64,11 +64,10 @@ def test_gcode_validation_needs_login():
     assert client.post("/api/gcode/validate", json={"gcode": "G28"}).status_code == 401
 
 
-def test_registration_is_closed_by_default():
+def test_registration_does_not_exist():
     body = {"username": "someone", "email": "someone@example.com", "password": "abcdefgh1"}
-    with get_connection() as conn:
-        conn.execute("DELETE FROM site_config WHERE key = 'registration_open'")
-    assert client.post("/api/auth/register", json=body).status_code == 403
+    assert client.post("/api/auth/register", json=body).status_code in (404, 405)
+    assert "/api/auth/register" not in app.openapi()["paths"]
 
 
 def test_no_built_in_accounts():

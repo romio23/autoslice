@@ -49,9 +49,8 @@ After changing the configuration: `systemctl restart autoslice-backend`.
 
 ## Users
 
-Registration is closed by default. Open it in the admin page, let the user register, verify the
-account in the admin page and close it again. Without SMTP, verification codes and password reset
-links are written to the backend log.
+There is exactly one account: `admin`, created by the installer. Registration does not exist in this
+branch. Without SMTP, password reset links are written to the backend log.
 
 ## Access and login attempts
 
@@ -71,7 +70,7 @@ Point it at `http://<container-ip>:3000`; the backend only listens on localhost.
 - Removed built-in admin accounts and automatic admin rights by e-mail address.
 - Limited login and verification attempts.
 - G-code validation and community downloads require a login.
-- "Registration open" is enforced and off by default.
+- Removed registration (page, API route and admin switch) and the pricing section.
 - Fixed: 3D viewer and support overlay did not send the login token, login by username,
   changing a user's role.
 - Uploads are removed after 7 days (`JOB_RETENTION_HOURS` in the configuration; the daily

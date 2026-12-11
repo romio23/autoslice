@@ -119,7 +119,6 @@ export async function apiDownloadReference(reference: string): Promise<Blob> {
 export type SiteConfig = {
   landing_features: boolean;
   landing_how: boolean;
-  landing_pricing: boolean;
   landing_apppreview: boolean;
   landing_multicolor: boolean;
   landing_trustbar: boolean;
@@ -128,7 +127,6 @@ export type SiteConfig = {
   nav_history: boolean;
   nav_community: boolean;
   nav_settings: boolean;
-  registration_open: boolean;
   maintenance_mode: boolean;
 };
 

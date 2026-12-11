@@ -666,7 +666,6 @@ export default function AdminPage() {
                       { key: "landing_how",         label: "Hoe het werkt",            desc: "3-stappen uitleg" },
                       { key: "landing_apppreview",  label: "AI Analyse sectie",        desc: "Printbaarheidscore en analyse mockup" },
                       { key: "landing_multicolor",  label: "Multicolor sectie",        desc: "ACE Pro 2 kleurslots showcase" },
-                      { key: "landing_pricing",     label: "Prijzen",                  desc: "Starter / Pro / Team plannen" },
                       { key: "landing_blog",        label: "Blog sectie",              desc: "3 blog cards (Tutorial, Handleiding, Update)" },
                     ],
                   },
@@ -681,7 +680,6 @@ export default function AdminPage() {
                   {
                     heading: "Platform",
                     items: [
-                      { key: "registration_open", label: "Registratie open",   desc: "Nieuwe gebruikers kunnen zich aanmelden" },
                       { key: "maintenance_mode",  label: "Onderhoudsmodus",    desc: "Toont een melding aan alle gebruikers" },
                     ],
                   },

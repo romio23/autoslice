@@ -503,7 +503,7 @@ function Navbar() {
 
         {/* Desktop nav */}
         <nav className="hidden md:flex items-center gap-7">
-          {([[`#features`,lt.nav_features],[`#how`,lt.nav_how],[`#pricing`,lt.nav_pricing]] as [string,string][]).map(([href,label]) => (
+          {([[`#features`,lt.nav_features],[`#how`,lt.nav_how]] as [string,string][]).map(([href,label]) => (
             <a key={href} href={href} className="text-sm text-zinc-500 hover:text-white transition-colors duration-150">{label}</a>
           ))}
         </nav>
@@ -523,7 +523,6 @@ function Navbar() {
         {/* Desktop CTA */}
         <div className="hidden md:flex items-center gap-3">
           <Link href="/login" className="text-sm text-zinc-400 hover:text-white transition-colors">{lt.nav_login}</Link>
-          <GradBtn href="/register">{lt.nav_cta}</GradBtn>
         </div>
 
         {/* Hamburger — always visible */}
@@ -550,7 +549,6 @@ function Navbar() {
             [`#how`,      lt.nav_how,        "M13 10V3L4 14h7v7l9-11h-7z"],
             [`#reviews`,  lt.nav_reviews,    "M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"],
             [`#blog`,     lt.nav_blog,       "M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 12h6m-6-4h6"],
-            [`#pricing`,  lt.nav_pricing,    "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"],
           ] as [string, string, string][]).map(([href, label, icon]) => (
             <a key={href} href={href} onClick={() => setOpen(false)}
               className="flex items-center gap-3 px-4 py-2.5 text-sm text-zinc-400 hover:text-white hover:bg-white/[0.04] transition-colors duration-150">
@@ -585,7 +583,6 @@ function Navbar() {
               className="text-sm text-zinc-400 hover:text-white transition-colors py-1">
               {lt.nav_login}
             </Link>
-            <GradBtn href="/register">{lt.nav_cta}</GradBtn>
           </div>
         </div>
       )}
@@ -1114,143 +1111,6 @@ function MultiColorSection() {
   );
 }
 
-// ── Pricing ───────────────────────────────────────────────────────────────────
-const PLANS = [
-  {
-    name: "Starter",
-    price: "Gratis",
-    sub: "Voor altijd",
-    color: "rgba(255,255,255,0.08)",
-    border: "rgba(255,255,255,0.08)",
-    badge: null,
-    features: [
-      "15 conversies per maand",
-      "Basisprinter instellingen",
-      "3 opgeslagen presets",
-      "Community support",
-      "Automatische updates",
-    ],
-    cta: "Gratis starten",
-    ctaHref: "/register",
-    highlight: false,
-  },
-  {
-    name: "Pro",
-    price: "€7,99",
-    sub: "per maand",
-    color: "rgba(224,36,36,0.08)",
-    border: "rgba(224,36,36,0.35)",
-    badge: "Meest populair",
-    features: [
-      "Onbeperkte conversies",
-      "AI-model analyse",
-      "Onbeperkte presets",
-      "Prioriteit support",
-      "Geavanceerde oriëntatie-optimalisatie",
-      "Import / export presets",
-    ],
-    cta: "Pro proberen",
-    ctaHref: "/register",
-    highlight: true,
-  },
-  {
-    name: "Team",
-    price: "€24,99",
-    sub: "per maand",
-    color: "rgba(139,92,246,0.06)",
-    border: "rgba(139,92,246,0.25)",
-    badge: null,
-    features: [
-      "Alles in Pro",
-      "Tot 5 gebruikers",
-      "Gedeelde presets",
-      "Centraal gebruikersbeheer",
-      "Prioriteit support",
-    ],
-    cta: "Contact opnemen",
-    ctaHref: "/register",
-    highlight: false,
-  },
-];
-
-function Pricing() {
-  const { ref, visible } = useFadeIn();
-  const lt = useLT();
-  const plans = [
-    { name: lt.p0_name, price: lt.p0_price, sub: lt.p0_sub, color: "rgba(255,255,255,0.08)", border: "rgba(255,255,255,0.08)", badge: null,
-      features: [lt.p0_f1, lt.p0_f2, lt.p0_f3, lt.p0_f4, lt.p0_f5], cta: lt.p0_cta, ctaHref: "/register", highlight: false },
-    { name: lt.p1_name, price: lt.p1_price, sub: lt.p1_sub, color: "rgba(224,36,36,0.08)", border: "rgba(224,36,36,0.35)", badge: lt.price_popular,
-      features: [lt.p1_f1, lt.p1_f2, lt.p1_f3, lt.p1_f4, lt.p1_f5, lt.p1_f6], cta: lt.p1_cta, ctaHref: "/register", highlight: true },
-    { name: lt.p2_name, price: lt.p2_price, sub: lt.p2_sub, color: "rgba(139,92,246,0.06)", border: "rgba(139,92,246,0.25)", badge: null,
-      features: [lt.p2_f1, lt.p2_f2, lt.p2_f3, lt.p2_f4, lt.p2_f5], cta: lt.p2_cta, ctaHref: "/register", highlight: false },
-  ];
-  return (
-    <section id="pricing" className="py-28" ref={ref}>
-      <div className="max-w-6xl mx-auto px-6">
-        <div className={`text-center mb-16 transition-all duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
-          <Badge>{lt.price_badge}</Badge>
-          <h2 className="text-4xl font-extrabold text-white mt-5 mb-4 tracking-tight">
-            {lt.price_h2}
-          </h2>
-          <p className="text-zinc-500 text-lg max-w-md mx-auto">
-            {lt.price_sub}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {plans.map((plan, i) => (
-            <div key={plan.name}
-              className={`relative rounded-2xl p-7 flex flex-col transition-all duration-700 ${plan.highlight ? "scale-[1.02]" : ""}`}
-              style={{
-                background: plan.color,
-                border: `1px solid ${plan.border}`,
-                boxShadow: plan.highlight ? "0 0 48px rgba(224,36,36,0.15)" : "none",
-                transitionDelay: `${i * 80}ms`,
-                opacity: visible ? 1 : 0,
-                transform: visible ? (plan.highlight ? "scale(1.02)" : "translateY(0)") : "translateY(20px)",
-              }}>
-
-              {plan.badge && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10px] font-bold text-white"
-                  style={{ background: BRAND, boxShadow: "0 4px 16px rgba(224,36,36,0.4)" }}>
-                  {plan.badge}
-                </div>
-              )}
-
-              <div className="mb-7">
-                <p className="text-sm font-bold text-zinc-300 mb-3">{plan.name}</p>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-4xl font-extrabold text-white">{plan.price}</span>
-                  <span className="text-sm text-zinc-500">{plan.sub}</span>
-                </div>
-              </div>
-
-              <ul className="space-y-3 flex-1 mb-8">
-                {plan.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5">
-                    <svg className="w-4 h-4 mt-0.5 shrink-0" fill="none" stroke={plan.highlight ? BRAND : "#6b7280"} strokeWidth={2.5} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span className="text-sm text-zinc-400">{f}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <Link href={plan.ctaHref}
-                className="w-full flex items-center justify-center h-11 rounded-xl font-semibold text-sm transition-all duration-150 active:scale-[0.97]"
-                style={plan.highlight
-                  ? { background: "linear-gradient(135deg,#e02424,#b81c1c)", color: "#fff", boxShadow: "0 4px 20px rgba(224,36,36,0.4)" }
-                  : { background: "rgba(255,255,255,0.05)", color: "#a1a1aa", border: "1px solid rgba(255,255,255,0.08)" }}>
-                {plan.cta}
-              </Link>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // ── Footer ────────────────────────────────────────────────────────────────────
 function LandingFooter() {
   const lt = useLT();
@@ -1273,8 +1133,8 @@ function LandingFooter() {
           {/* Links */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-10 flex-1">
             {[
-              { heading: lt.foot_product, items: [["#features",lt.foot_features],["#how",lt.foot_how],["#pricing",lt.foot_pricing]] },
-              { heading: lt.foot_account, items: [["/register",lt.foot_register],["/login",lt.foot_login]] },
+              { heading: lt.foot_product, items: [["#features",lt.foot_features],["#how",lt.foot_how]] },
+              { heading: lt.foot_account, items: [["/login",lt.foot_login]] },
               { heading: lt.foot_more,    items: [["mailto:support@autoslice.be",lt.foot_support],["https://github.com/quiandrosegier96-coder/autoslice","GitHub"]] },
             ].map(({ heading, items }) => (
               <div key={heading}>
@@ -1731,7 +1591,6 @@ export default function LandingPage() {
       {show("landing_how")        && <HowItWorks />}
       {show("landing_apppreview") && <AppPreview />}
       {show("landing_multicolor") && <MultiColorSection />}
-      {show("landing_pricing")    && <Pricing />}
       {show("landing_blog")       && <BlogSection />}
       <LandingFooter />
     </div>

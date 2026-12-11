@@ -407,17 +407,6 @@ export default function LoginPage() {
                 )}
               </button>
             </form>
-
-            {/* Register link */}
-            <div className="mt-6 pt-5 border-t border-white/[0.07] text-center">
-              <p className="text-sm text-zinc-500">
-                {t("login_no_account")}{" "}
-                <Link href="/register"
-                  className="text-brand hover:text-brand-light font-semibold transition-colors duration-150">
-                  {t("login_create")}
-                </Link>
-              </p>
-            </div>
           </div>
         </div>
       </div>
