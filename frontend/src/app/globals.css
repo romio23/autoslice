@@ -1,0 +1,255 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #070709;
+  --surface: #0f0f12;
+  --brand: #e02424;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: #e4e4e8;
+  font-family: Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-image: radial-gradient(ellipse 70% 40% at 50% -10%, rgba(224,36,36,0.06) 0%, transparent 65%);
+}
+
+::selection {
+  background: rgba(224, 36, 36, 0.3);
+  color: #fff;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #242428; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #e02424; }
+
+/* ── Inputs ── */
+/*
+ * Wrapped in @layer base so Tailwind utilities (pl-*, py-*, etc.) always
+ * override these defaults — base layer has lower priority than utilities.
+ * Previously this rule used element+attribute specificity (0,1,1) which
+ * beat class selectors (0,1,0) like pl-9, causing icon/text overlap in
+ * forms that position an icon absolutely inside the input wrapper.
+ */
+@layer base {
+  input[type="email"],
+  input[type="password"],
+  input[type="text"],
+  input[type="number"],
+  select {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    color: #e4e4e8;
+    color-scheme: dark;
+    border-radius: 8px;
+    padding: 10px 14px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    font-size: 14px;
+    font-family: inherit;
+  }
+
+  /* Hide browser number-input spinner arrows — they eat into pr-* padding space */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    appearance: textfield;
+  }
+}
+
+input:focus,
+select:focus {
+  border-color: rgba(224, 36, 36, 0.6);
+  box-shadow: 0 0 0 3px rgba(224, 36, 36, 0.08);
+}
+
+input::placeholder {
+  color: #3a3a42;
+}
+
+/* ── Autofill override (Chromium / Electron) ──────────────────────────────
+   Chromium ignores background-color on autofilled inputs and paints its own
+   overlay layer. The inset box-shadow trick fakes a background without
+   triggering that override. The 5000s transition keeps it stable for the
+   session. -webkit-text-fill-color replaces `color` for autofill text,
+   which prevents the doubled/overlapping text rendering. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #131318 inset !important;
+  box-shadow:         0 0 0 1000px #131318 inset !important;
+  -webkit-text-fill-color: #e4e4e8 !important;
+  caret-color: #e4e4e8;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+select option {
+  background: #131316;
+  color: #e4e4e8;
+}
+
+/* ── Micro interactions ──────────────────────────────────────────────────────
+   Subtle polish applied globally so individual components don't need inline
+   transition classes everywhere. */
+
+/* Card hover lift — any element with .card-hover gets a subtle lift */
+.card-hover {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.card-hover:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.45);
+}
+
+/* Button press feel */
+button:not(:disabled):active {
+  transform: scale(0.975);
+}
+
+/* Smoother focus ring on all interactive elements */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 2px solid rgba(224, 36, 36, 0.5);
+  outline-offset: 2px;
+}
+
+/* Sidebar nav items — smooth translate on hover */
+.nav-item {
+  transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
+}
+.nav-item:hover {
+  transform: translateX(2px);
+}
+
+/* Smooth height/opacity transitions for collapsible content */
+.collapse-enter {
+  animation: collapseIn 0.2s ease forwards;
+}
+@keyframes collapseIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Light theme — wit / lichtblauw ──────────────────────────────────────────
+   Echte kleurvariabelen — geen invert-hack meer. */
+[data-theme="light"] {
+  --bg:      #f0f4fa;
+  --surface: #ffffff;
+  --brand:   #2563eb;
+}
+
+[data-theme="light"] body {
+  background-color: #f0f4fa;
+  color: #0f172a;
+  background-image: radial-gradient(ellipse 70% 40% at 50% -10%, rgba(37,99,235,0.08) 0%, transparent 65%);
+}
+
+/* Scrollbar */
+[data-theme="light"] ::-webkit-scrollbar-thumb { background: #cbd5e1; }
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: #2563eb; }
+
+/* Selection */
+[data-theme="light"] ::selection {
+  background: rgba(37, 99, 235, 0.2);
+  color: #0f172a;
+}
+
+/* Inputs */
+[data-theme="light"] input[type="email"],
+[data-theme="light"] input[type="password"],
+[data-theme="light"] input[type="text"],
+[data-theme="light"] input[type="number"],
+[data-theme="light"] select {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  color-scheme: light;
+}
+
+[data-theme="light"] input::placeholder { color: #94a3b8; }
+
+[data-theme="light"] input:focus,
+[data-theme="light"] select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+[data-theme="light"] input:-webkit-autofill,
+[data-theme="light"] input:-webkit-autofill:hover,
+[data-theme="light"] input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow:         0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f172a;
+}
+
+[data-theme="light"] select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+/* Focus ring */
+[data-theme="light"] button:focus-visible,
+[data-theme="light"] a:focus-visible,
+[data-theme="light"] select:focus-visible {
+  outline: 2px solid rgba(37, 99, 235, 0.5);
+}
+
+/* ── Tailwind utility overrides for light mode ───────────────────────────────
+   Surface / card colours used throughout the app */
+[data-theme="light"] .bg-surface-card       { background-color: #ffffff !important; }
+[data-theme="light"] .bg-surface            { background-color: #f8fafc !important; }
+[data-theme="light"] .border-surface-border { border-color: #e2e8f0 !important; }
+[data-theme="light"] .text-zinc-400         { color: #64748b !important; }
+[data-theme="light"] .text-zinc-500         { color: #94a3b8 !important; }
+[data-theme="light"] .text-zinc-300         { color: #475569 !important; }
+[data-theme="light"] .text-white            { color: #0f172a !important; }
+[data-theme="light"] .bg-white\/\[0\.05\]  { background-color: #f1f5f9 !important; }
+[data-theme="light"] .bg-white\/\[0\.06\]  { background-color: #f1f5f9 !important; }
+[data-theme="light"] .border-white\/\[0\.1\]  { border-color: #e2e8f0 !important; }
+[data-theme="light"] .border-white\/\[0\.06\] { border-color: #e2e8f0 !important; }
+[data-theme="light"] .text-brand            { color: #2563eb !important; }
+[data-theme="light"] .bg-brand\/10          { background-color: rgba(37,99,235,0.08) !important; }
+[data-theme="light"] .border-brand\/20      { border-color: rgba(37,99,235,0.2) !important; }
+[data-theme="light"] .border-brand\/30      { border-color: rgba(37,99,235,0.3) !important; }
+[data-theme="light"] .bg-brand             { background-color: #2563eb !important; }
+[data-theme="light"] .hover\:bg-brand\/10:hover { background-color: rgba(37,99,235,0.08) !important; }
+
+/* Sidebar */
+[data-theme="light"] aside {
+  background-color: #ffffff;
+  border-right: 1px solid #e2e8f0;
+}
+
+/* Card hover shadow */
+[data-theme="light"] .card-hover:hover {
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.1);
+}
