@@ -551,7 +551,6 @@ function Navbar() {
             [`#reviews`,  lt.nav_reviews,    "M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"],
             [`#blog`,     lt.nav_blog,       "M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 12h6m-6-4h6"],
             [`#pricing`,  lt.nav_pricing,    "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"],
-            [`#download`, lt.nav_download,   "M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"],
           ] as [string, string, string][]).map(([href, label, icon]) => (
             <a key={href} href={href} onClick={() => setOpen(false)}
               className="flex items-center gap-3 px-4 py-2.5 text-sm text-zinc-400 hover:text-white hover:bg-white/[0.04] transition-colors duration-150">
@@ -642,14 +641,6 @@ function Hero() {
             </p>
 
             <div className="flex flex-col sm:flex-row items-center gap-3 justify-center lg:justify-start">
-              <a href="/api/download" download
-                className="inline-flex items-center gap-2.5 px-6 h-11 rounded-xl font-semibold text-sm text-white transition-all duration-150 active:scale-[0.97] hover:bg-white/[0.08] hover:-translate-y-0.5"
-                style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.18)" }}>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                </svg>
-                {lt.hero_dl}
-              </a>
               <GradBtn href="#features" outline>
                 {lt.hero_feat_btn}
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1260,53 +1251,6 @@ function Pricing() {
   );
 }
 
-// ── Download CTA ──────────────────────────────────────────────────────────────
-function DownloadCTA() {
-  const { ref, visible } = useFadeIn();
-  const lt = useLT();
-  return (
-    <section id="download" ref={ref} className="py-28">
-      <div className="max-w-6xl mx-auto px-6">
-        <div className={`relative rounded-3xl overflow-hidden p-14 text-center transition-all duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
-          style={{ background: "linear-gradient(135deg, rgba(224,36,36,0.12) 0%, rgba(224,36,36,0.04) 60%, rgba(255,255,255,0.02) 100%)", border: "1px solid rgba(224,36,36,0.2)" }}>
-
-          {/* BG glow */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] pointer-events-none"
-            style={{ background: "radial-gradient(ellipse, rgba(224,36,36,0.15) 0%, transparent 70%)" }}/>
-
-          <div className="relative">
-            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6"
-              style={{ background: BRAND, boxShadow: "0 0 40px rgba(224,36,36,0.5)" }}>
-              <svg viewBox="0 0 24 24" fill="white" className="w-8 h-8">
-                <path d="M13 10V3L4 14h7v7l9-11h-7z"/>
-              </svg>
-            </div>
-            <h2 className="text-4xl font-extrabold text-white mb-4 tracking-tight">
-              {lt.dl_h2}
-            </h2>
-            <p className="text-zinc-400 text-lg mb-8 max-w-lg mx-auto">
-              {lt.dl_sub}
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <a href="/api/download" download
-                className="inline-flex items-center gap-2.5 px-6 h-11 rounded-xl font-semibold text-sm text-white transition-all duration-150 active:scale-[0.97] hover:bg-white/[0.08] hover:-translate-y-0.5"
-                style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.18)" }}>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                </svg>
-                {lt.dl_btn}
-              </a>
-              <GradBtn href="/login" outline>{lt.dl_login_lnk}</GradBtn>
-            </div>
-            <p className="mt-4 text-xs text-zinc-600">{lt.dl_specs}</p>
-            <p className="mt-1 text-xs text-zinc-700">{lt.dl_soon}</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // ── Footer ────────────────────────────────────────────────────────────────────
 function LandingFooter() {
   const lt = useLT();
@@ -1789,7 +1733,6 @@ export default function LandingPage() {
       {show("landing_multicolor") && <MultiColorSection />}
       {show("landing_pricing")    && <Pricing />}
       {show("landing_blog")       && <BlogSection />}
-      {show("landing_downloadcta")&& <DownloadCTA />}
       <LandingFooter />
     </div>
   );

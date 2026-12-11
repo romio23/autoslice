@@ -79,5 +79,5 @@ Point it at `http://<container-ip>:3000`; the backend only listens on localhost.
 - Removed the login notice.
 
 The Windows build (prebuilt binaries, Electron app and batch files) has been removed from this
-branch. The Android files from the original repository are left in place and are not used by the LXC
+branch, including the Windows download buttons on the landing page. The Android files from the original repository are left in place and are not used by the LXC
 install.
