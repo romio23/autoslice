@@ -49,8 +49,7 @@ def test_openapi_exposes_unique_route_method_contracts():
 def test_release_versions_are_compatible():
     root = Path(__file__).parents[2]
     frontend = json.loads((root / "frontend" / "package.json").read_text(encoding="utf-8"))
-    electron = json.loads((root / "electron" / "package.json").read_text(encoding="utf-8"))
-    assert app.version == frontend["version"] == electron["version"] == "1.5.63"
+    assert app.version == frontend["version"] == "1.5.63"
 
 
 def test_rollout_defaults_preserve_legacy_until_real_fixtures_are_certified():

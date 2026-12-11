@@ -78,5 +78,6 @@ Point it at `http://<container-ip>:3000`; the backend only listens on localhost.
   cleanup timer in `install.sh` uses 7 days as well).
 - Removed the login notice.
 
-The Windows, Android and Electron files from the original repository are left in place and are not
-used by the LXC install.
+The Windows build (prebuilt binaries, Electron app and batch files) has been removed from this
+branch. The Android files from the original repository are left in place and are not used by the LXC
+install.
