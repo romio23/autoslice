@@ -36,8 +36,7 @@ def verify_password(plain: str, stored: str) -> bool:
 
 
 def create_access_token(user_id: int, email: str, remember: bool = False) -> str:
-    from app.database import ADMIN_EMAILS, get_connection
-    # is_admin = hardcoded email list OR DB column (supports runtime grants)
+    # is_admin comes from the database only
     db_admin = False
     try:
         with get_connection() as conn:
@@ -51,7 +50,7 @@ def create_access_token(user_id: int, email: str, remember: bool = False) -> str
     payload = {
         "sub": str(user_id),
         "email": email,
-        "is_admin": email in ADMIN_EMAILS or db_admin,
+        "is_admin": db_admin,
         "exp": expire,
     }
     return jwt.encode(payload, get_jwt_secret(), algorithm=settings.jwt_algorithm)

@@ -22,9 +22,10 @@ from __future__ import annotations
 
 from dataclasses import asdict
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
+from app.auth.dependencies import get_current_user
 from app.gcode.validator import MAX_GCODE_BYTES, validate_gcode
 
 router = APIRouter()
@@ -50,6 +51,7 @@ class GcodeValidateResponse(BaseModel):
 async def validate_gcode_endpoint(
     request: Request,
     body: GcodeValidateRequest,
+    current_user: dict = Depends(get_current_user),
 ) -> GcodeValidateResponse:
     """
     Validate G-code and optionally return a corrected version.

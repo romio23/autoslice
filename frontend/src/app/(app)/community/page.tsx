@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDownload } from "@/lib/api";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { isLoggedIn } from "@/lib/auth";
@@ -339,7 +340,6 @@ function PrintCard({
   t: (k: TKey) => string;
 }) {
   const photoUrl = `/api/community/${p.id}/photo`;
-  const downloadUrl = `/api/community/${p.id}/download`;
 
   return (
     <div className="bg-surface-card border border-surface-border rounded-xl overflow-hidden flex flex-col">
@@ -402,9 +402,10 @@ function PrintCard({
           <span className="text-xs text-zinc-600">
             {p.download_count} {t("comm_downloads")}
           </span>
-          <a
-            href={downloadUrl}
-            download
+          <button
+            type="button"
+            onClick={() => apiDownload(`/community/${p.id}/download`, `${p.title.replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "print"}.3mf`)
+              .catch((e: Error) => alert(e.message))}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-brand/10 hover:bg-brand/20 text-brand text-xs font-medium rounded-lg transition-colors"
           >
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -412,7 +413,7 @@ function PrintCard({
                 d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
             {t("comm_download")}
-          </a>
+          </button>
         </div>
       </div>
     </div>

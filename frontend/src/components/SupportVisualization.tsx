@@ -1,5 +1,6 @@
 "use client";
 
+import { authHeaders } from "@/lib/api";
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 
@@ -324,8 +325,8 @@ export function SupportVisualization({
     let cancelled = false;
     setLoading(true);
     const url = `/api/analyze/${jobId}/support-preview${debugMode ? "?debug=true" : ""}`;
-    fetch(url)
-      .then(r => r.json())
+    fetch(url, { headers: authHeaders() })
+      .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then((d: SupportPreviewData) => { if (!cancelled) { setData(d); setLoading(false); } })
       .catch(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };

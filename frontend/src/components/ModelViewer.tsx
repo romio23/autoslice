@@ -6,6 +6,7 @@ import { OrbitControls } from "@react-three/drei";
 import { ThreeMFLoader } from "three/examples/jsm/loaders/3MFLoader.js";
 import * as THREE from "three";
 import { SupportVisualization, SupportDebugLayerToggles } from "./SupportVisualization";
+import { authHeaders } from "@/lib/api";
 import { processModel }          from "@/lib/processModel";
 import { detectOverhangFaces }   from "@/lib/detectOverhangFaces";
 import { generateTreeSupports }       from "@/lib/generateTreeSupports";
@@ -93,7 +94,9 @@ function Model({
   rotationEuler?:  number[];
 }) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const object = useLoader(ThreeMFLoader as any, url) as THREE.Group;
+  const object = useLoader(ThreeMFLoader as any, url, (loader: any) => {
+    loader.setRequestHeader(authHeaders());
+  }) as THREE.Group;
 
   useEffect(() => {
     const transparent = opacity < 0.99;

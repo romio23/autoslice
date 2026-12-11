@@ -10,7 +10,7 @@ function getToken(): string | null {
   return localStorage.getItem("autoslice_token") ?? sessionStorage.getItem("autoslice_token");
 }
 
-function authHeaders(): Record<string, string> {
+export function authHeaders(): Record<string, string> {
   const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
@@ -275,4 +275,18 @@ export async function apiConvertDownload(
     throw new Error(preview || `Conversion failed (${res.status})`);
   }
   return res.blob();
+}
+
+// Plain links cannot send the login token, so fetch the file and save it from memory
+export async function apiDownload(path: string, filename: string): Promise<void> {
+  const res = await fetch(`${BASE}${path}`, { headers: authHeaders() });
+  if (!res.ok) throw new Error(`Download failed (${res.status})`);
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

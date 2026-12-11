@@ -131,7 +131,7 @@ def community_photo(print_id: int):
 
 
 @router.get("/community/{print_id}/download")
-def community_download(print_id: int):
+def community_download(print_id: int, _: dict = Depends(get_current_user)):
     with get_connection() as conn:
         row = conn.execute(
             "SELECT filename, title FROM community_prints WHERE id = ?", (print_id,)

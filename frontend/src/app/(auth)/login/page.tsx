@@ -8,7 +8,6 @@ import { saveAuth } from "@/lib/auth";
 import { useLang } from "@/contexts/LangContext";
 import { LANGS, type Lang } from "@/lib/i18n";
 
-const NOTICE_KEY = "autoslice_notice_v3_dismissed";
 
 const FEATURES = {
   nl: [
@@ -88,22 +87,15 @@ export default function LoginPage() {
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showNotice, setShowNotice] = useState(false);
   const [showPw, setShowPw] = useState(false);
   const [avgRating, setAvgRating] = useState<{ average: number; total: number } | null>(null);
 
   useEffect(() => {
     window.autoslice?.getVersion?.().then((v) => setAppVersion(`v${v}`)).catch(() => {});
-    if (!localStorage.getItem(NOTICE_KEY)) setShowNotice(true);
     apiGet<{ average: number; total: number }>("/ratings/average")
       .then(setAvgRating)
       .catch(() => {});
   }, []);
-
-  function dismissNotice() {
-    localStorage.setItem(NOTICE_KEY, "1");
-    setShowNotice(false);
-  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -163,38 +155,6 @@ export default function LoginPage() {
           ))}
         </svg>
       </div>
-
-      {/* ── Notice modal ── */}
-      {showNotice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto px-4 py-6 bg-black/75 backdrop-blur-md">
-          <div className="w-full max-w-md bg-[#131316] border border-white/8 rounded-2xl p-7 shadow-[0_24px_64px_rgba(0,0,0,0.7)]">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-9 h-9 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center shrink-0">
-                <svg className="w-4 h-4 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                    d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20A10 10 0 0012 2z"/>
-                </svg>
-              </div>
-              <h2 className="text-[15px] font-semibold text-white">Mededeling</h2>
-            </div>
-            <p className="text-sm text-zinc-300 leading-relaxed mb-1">Beste gebruiker,</p>
-            <p className="text-sm text-zinc-400 leading-relaxed mb-5">
-              Deze webapp is momenteel volop in ontwikkeling. Hierdoor kan het zijn dat uw account opnieuw werd gereset.
-              Onze excuses voor het ongemak.
-              <br /><br />
-              Team AutoSlice doet er alles aan om dit probleem zo snel mogelijk op te sporen en op te lossen.
-              <br /><br />
-              Bedankt voor uw begrip en vertrouwen.
-            </p>
-            <p className="text-xs text-zinc-600 mb-5 font-medium tracking-wide">— Team AutoSlice —</p>
-            <button onClick={dismissNotice}
-              className="w-full py-2.5 bg-brand-gradient hover:opacity-90 text-white font-semibold rounded-xl
-                         transition-opacity duration-150 text-sm shadow-[0_2px_8px_rgba(224,36,36,0.3)]">
-              Begrepen
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* ── Language switcher — top right ── */}
       <div className="relative z-10 flex justify-end px-8 pt-6">
@@ -323,12 +283,11 @@ export default function LoginPage() {
                     </svg>
                   </span>
                   <input
-                    type="email"
+                    type="text"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
+                    placeholder="admin / you@example.com"
                     required
-                    inputMode="email"
                     autoCapitalize="none"
                     spellCheck={false}
                     autoComplete="username"
@@ -469,8 +428,6 @@ export default function LoginPage() {
           © {new Date().getFullYear()} AutoSlice {appVersion}
           <span className="mx-2 text-zinc-800">•</span>
           {FOOTER[lang] ?? FOOTER.en}
-          <span className="mx-2 text-zinc-800">•</span>
-          Powered by <span className="text-zinc-600">Network-it</span>
         </p>
       </div>
     </div>

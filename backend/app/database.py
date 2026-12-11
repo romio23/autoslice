@@ -17,9 +17,6 @@ def get_connection() -> sqlite3.Connection:
     return conn
 
 
-ADMIN_EMAILS = {"admin@autoslice.be", "admin2@autoslice.be", "quiandro@autoslice.be", "geoffroynick@network-it.be", "y.smets@hotmail.com"}
-
-
 def _add_column_if_missing(conn: sqlite3.Connection, table: str, column: str, col_type: str) -> None:
     existing = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
     if column not in existing:
@@ -160,31 +157,30 @@ def init_db() -> None:
         _add_column_if_missing(conn, "users", "is_verified",   "INTEGER NOT NULL DEFAULT 0")
         _add_column_if_missing(conn, "users", "settings_json", "TEXT NOT NULL DEFAULT '{}'")
         _add_column_if_missing(conn, "users", "is_admin",      "INTEGER NOT NULL DEFAULT 0")
-        # Sync ADMIN_EMAILS into is_admin column so DB is authoritative
-        for email in ADMIN_EMAILS:
-            conn.execute("UPDATE users SET is_admin = 1 WHERE email = ?", (email,))
         conn.commit()
 
 
 def seed_admin_users() -> None:
-    """Create default admin accounts on first boot if they don't exist yet."""
+    """
+    Create the first admin from ADMIN_EMAIL / ADMIN_PASSWORD, only while no admin exists.
+    There are deliberately no built-in accounts or passwords.
+    """
+    import os
     from datetime import datetime, timezone
     from app.auth.service import hash_password
-    created_at = datetime.now(timezone.utc).isoformat()
-    accounts = [
-        ("admin",  "admin@autoslice.be",  "Admin@Autoslice2026!"),
-        ("admin2", "admin2@autoslice.be", "AutoSlice2026!"),
-    ]
+
+    email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+    password = os.environ.get("ADMIN_PASSWORD", "")
+    if not email or len(password) < 8:
+        return
     with get_connection() as conn:
-        for username, email, password in accounts:
-            exists = conn.execute(
-                "SELECT 1 FROM users WHERE email = ?", (email,)
-            ).fetchone()
-            if not exists:
-                conn.execute(
-                    "INSERT INTO users (username, email, password_hash, created_at) VALUES (?,?,?,?)",
-                    (username, email, hash_password(password), created_at),
-                )
+        if conn.execute("SELECT 1 FROM users WHERE is_admin = 1").fetchone():
+            return
+        conn.execute(
+            "INSERT INTO users (username, email, password_hash, created_at, is_verified, is_admin) "
+            "VALUES (?,?,?,?,1,1)",
+            ("admin", email, hash_password(password), datetime.now(timezone.utc).isoformat()),
+        )
         conn.commit()
 
 
@@ -200,7 +196,7 @@ DEFAULT_SITE_CONFIG: dict = {
     "nav_history":        True,
     "nav_community":      True,
     "nav_settings":       True,
-    "registration_open":  True,
+    "registration_open":  False,
     "maintenance_mode":   False,
 }
 

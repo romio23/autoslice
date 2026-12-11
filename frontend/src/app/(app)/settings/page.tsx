@@ -637,11 +637,10 @@ export default function SettingsPage() {
         <div className="grid grid-cols-3 gap-4 text-sm">
           {[
             ["Versie",         appVersion],
-            ["Gemaakt door",   "Quiandro Segier"],
+            ["Gemaakt door",   "Quiandro Segier en aangepast door Romio23"],
             ["Design",         "YoyoDesign"],
-            ["Powered by",     "Network-it"],
-            ["Technologie",    "Next.js + Electron"],
-            ["Platform",       "Windows x64"],
+            ["Technologie",    "Next.js + FastAPI"],
+            ["Platform",       "Linux (LXC)"],
           ].map(([label, val]) => (
             <div key={label} className="bg-white/[0.03] border border-white/[0.05] rounded-xl p-3">
               <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest mb-1">{label}</p>

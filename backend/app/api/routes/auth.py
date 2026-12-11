@@ -10,13 +10,31 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr
 
+from app.auth.rate_limit import register_attempt, clear_attempts
 from app.auth.service import register_user, login_user, create_access_token, create_reset_token, reset_password
 from app.auth.dependencies import get_current_user
-from app.database import ADMIN_EMAILS, get_connection
+from app.database import get_connection, get_site_config
 from app.config import settings
 from app.email_service import send_password_reset_email, send_verification_email
 
 router = APIRouter()
+
+
+def _login_key(identifier: str) -> str:
+    """One counter per account, whether the caller uses the username or the e-mail address."""
+    identifier = identifier.strip()
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT id FROM users WHERE lower(email) = ? OR username = ?",
+            (identifier.lower(), identifier),
+        ).fetchone()
+    return f"login:{row['id']}" if row else f"login:?{identifier.lower()[:254]}"
+
+
+def _is_admin(user_id: int) -> bool:
+    with get_connection() as conn:
+        row = conn.execute("SELECT is_admin FROM users WHERE id = ?", (user_id,)).fetchone()
+    return bool(row and row["is_admin"])
 
 # ── Verification helpers ───────────────────────────────────────────────────
 
@@ -64,6 +82,8 @@ class RegisterResponse(BaseModel):
 
 @router.post("/auth/register", response_model=RegisterResponse)
 def register(req: RegisterRequest) -> RegisterResponse:
+    if not get_site_config()["registration_open"]:
+        raise HTTPException(status_code=403, detail="Registration is closed.")
     username = req.username.strip()
     email = str(req.email).strip().lower()
     if len(req.password) < 8:
@@ -72,40 +92,37 @@ def register(req: RegisterRequest) -> RegisterResponse:
         user = register_user(username, email, req.password)
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc))
-    # Send verification code — admins are auto-verified
-    if email not in ADMIN_EMAILS:
-        code = _generate_verification_code(user["id"])
-        # Send email in background thread so slow SMTP never blocks the HTTP response
-        import threading
-        threading.Thread(
-            target=send_verification_email,
-            args=(email, code, username),
-            daemon=True,
-        ).start()
-    else:
-        with get_connection() as conn:
-            conn.execute("UPDATE users SET is_verified = 1 WHERE id = ?", (user["id"],))
-            conn.commit()
-    return RegisterResponse(needs_verification=email not in ADMIN_EMAILS,
-                            email=email, username=username)
+    # Send verification code (without SMTP it is written to the service log)
+    code = _generate_verification_code(user["id"])
+    # Send email in background thread so slow SMTP never blocks the HTTP response
+    import threading
+    threading.Thread(
+        target=send_verification_email,
+        args=(email, code, username),
+        daemon=True,
+    ).start()
+    return RegisterResponse(needs_verification=True, email=email, username=username)
 
 
 @router.post("/auth/login", response_model=AuthResponse)
 def login(req: LoginRequest) -> AuthResponse:
+    key = _login_key(req.email)
+    register_attempt(key)
     try:
         user = login_user(req.email, req.password)
     except ValueError as exc:
         raise HTTPException(status_code=401, detail=str(exc))
+    clear_attempts(key)
     with get_connection() as conn:
         row = conn.execute("SELECT is_verified FROM users WHERE id = ?", (user["id"],)).fetchone()
-        if row and not row["is_verified"] and user["email"] not in ADMIN_EMAILS:
+        if row and not row["is_verified"]:
             raise HTTPException(status_code=403, detail="EMAIL_NOT_VERIFIED")
         conn.execute("UPDATE users SET last_login = ? WHERE id = ?",
                      (datetime.now(timezone.utc).isoformat(), user["id"]))
         conn.commit()
     token = create_access_token(user["id"], user["email"], remember=req.remember)
     return AuthResponse(access_token=token, username=user["username"], email=user["email"],
-                        is_admin=user["email"] in ADMIN_EMAILS)
+                        is_admin=_is_admin(user["id"]))
 
 
 # ── Email verification ─────────────────────────────────────────────────────
@@ -121,6 +138,8 @@ class ResendVerifyRequest(BaseModel):
 
 @router.post("/auth/verify-email")
 def verify_email(req: VerifyRequest) -> dict:
+    key = f"verify:{req.email.strip().lower()[:254]}"
+    register_attempt(key)
     code_hash = hashlib.sha256(req.code.strip().encode()).hexdigest()
     with get_connection() as conn:
         user = conn.execute("SELECT id, username, email FROM users WHERE email = ?", (req.email,)).fetchone()
@@ -141,13 +160,14 @@ def verify_email(req: VerifyRequest) -> dict:
         conn.execute("UPDATE verification_codes SET used = 1 WHERE id = ?", (row["id"],))
         conn.execute("UPDATE users SET is_verified = 1 WHERE id = ?", (user["id"],))
         conn.commit()
+    clear_attempts(key)
     token = create_access_token(user["id"], user["email"])
     return {
         "access_token": token,
         "token_type": "bearer",
         "username": user["username"],
         "email": user["email"],
-        "is_admin": user["email"] in ADMIN_EMAILS,
+        "is_admin": _is_admin(user["id"]),
     }
 
 
@@ -314,8 +334,10 @@ def update_me(req: UpdateProfileRequest, current_user: dict = Depends(get_curren
         if req.new_password:
             if not req.current_password:
                 raise HTTPException(status_code=400, detail="Current password is required to set a new password.")
+            register_attempt(f"password:{user_id}")
             if not verify_password(req.current_password, row["password_hash"]):
                 raise HTTPException(status_code=401, detail="Current password is incorrect.")
+            clear_attempts(f"password:{user_id}")
             if len(req.new_password) < 8:
                 raise HTTPException(status_code=400, detail="New password must be at least 8 characters.")
             updates["password_hash"] = hash_password(req.new_password)

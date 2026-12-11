@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.auth.dependencies import get_admin_user
-from app.database import get_connection, ADMIN_EMAILS, get_site_config, set_site_config
+from app.database import get_connection, get_site_config, set_site_config
 
 router = APIRouter()
 
@@ -61,8 +61,8 @@ def list_users(_: dict = Depends(get_admin_user)) -> list[UserRow]:
         UserRow(
             id=r["id"], username=r["username"], email=r["email"],
             created_at=r["created_at"], last_login=r["last_login"],
-            is_admin=bool(r["is_admin"]) or r["email"] in ADMIN_EMAILS,
-            is_verified=bool(r["is_verified"]) or r["email"] in ADMIN_EMAILS,
+            is_admin=bool(r["is_admin"]),
+            is_verified=bool(r["is_verified"]),
             uploads=r["uploads"], conversions=r["conversions"],
         )
         for r in rows
@@ -83,7 +83,7 @@ def update_user_role(
 
     with get_connection() as conn:
         target = conn.execute(
-            "SELECT id, username, email, created_at, last_login, COALESCE(is_admin,0) AS is_admin FROM users WHERE id = ?",
+            "SELECT id, username, email, created_at, last_login, COALESCE(is_admin,0) AS is_admin, COALESCE(is_verified,0) AS is_verified FROM users WHERE id = ?",
             (user_id,)
         ).fetchone()
 
@@ -97,10 +97,7 @@ def update_user_role(
         # Prevent removing the last admin
         if not req.is_admin:
             admin_count = conn.execute(
-                "SELECT COUNT(*) FROM users WHERE (is_admin = 1 OR email IN ({})) AND id != ?".format(
-                    ",".join("?" * len(ADMIN_EMAILS))
-                ),
-                (*ADMIN_EMAILS, user_id)
+                "SELECT COUNT(*) FROM users WHERE is_admin = 1 AND id != ?", (user_id,)
             ).fetchone()[0]
             if admin_count == 0:
                 raise HTTPException(status_code=400, detail="Cannot remove the last admin.")
@@ -118,7 +115,8 @@ def update_user_role(
     return UserRow(
         id=target["id"], username=target["username"], email=target["email"],
         created_at=target["created_at"], last_login=target["last_login"],
-        is_admin=req.is_admin or target["email"] in ADMIN_EMAILS,
+        is_admin=req.is_admin,
+        is_verified=bool(target["is_verified"]),
         uploads=uploads, conversions=conversions,
     )
 
@@ -147,7 +145,7 @@ def verify_user(
     return UserRow(
         id=target["id"], username=target["username"], email=target["email"],
         created_at=target["created_at"], last_login=target["last_login"],
-        is_admin=bool(target["is_admin"]) or target["email"] in ADMIN_EMAILS,
+        is_admin=bool(target["is_admin"]),
         is_verified=True,
         uploads=uploads, conversions=conversions,
     )
